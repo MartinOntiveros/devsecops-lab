@@ -23,4 +23,4 @@ def config():
     return str(yaml.safe_load(request.data))
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0")  # nosemgrep: se publica en contenedor detras de un Service
+    app.run(host=os.environ.get("APP_HOST", "127.0.0.1"))
