@@ -2,6 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: app
+  namespace: devsecops
+  annotations:
+    checkov.io/skip1: CKV_K8S_43=Imagen local de laboratorio, sin registry ni digest
 spec:
   replicas: 1
   selector:
@@ -12,8 +15,34 @@ spec:
       labels:
         app: app
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: app
-        image: app:latest
+        image: app:1.0.0
+        imagePullPolicy: Always
         securityContext:
-          privileged: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
